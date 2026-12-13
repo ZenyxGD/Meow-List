@@ -7,109 +7,175 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg-color: #0b111e; --card-bg: #131c2e; --card-border: #1d2b45; --text-main: #e2e8f0; --accent-blue: #3b82f6; --text-muted: #8493a8; }
+    :root { --bg-color: #0b111e; --card-bg: #131c2e; --card-border: #1d2b45; --text-main: #e2e8f0; --accent-blue: #3b82f6; --accent-green: #22c55e; --text-muted: #8493a8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
-    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; width: 100%; max-width: 500px; padding: 28px; margin-top: 20px; }
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; width: 100%; max-width: 580px; padding: 28px; margin-top: 20px; }
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .checkbox-group { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
     label { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
     input, select, textarea { background: #0b111e; border: 1px solid var(--card-border); padding: 10px; border-radius: 6px; color: #fff; font-size: 0.95rem; width: 100%; outline: none; }
     textarea { resize: vertical; min-height: 80px; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent-blue); }
-    input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
-    button { background: var(--accent-blue); color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; font-size: 1rem; }
+    input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; flex-shrink: 0; }
+    button { background: var(--accent-blue); color: #fff; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     a { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; display: inline-block; margin-bottom: 15px; }
     .guest-banner { background: #1e293b; border: 1px solid var(--card-border); padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
-    .rules-box { background: #0b111e; border: 1px solid var(--card-border); padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
-    .rules-box b { color: var(--text-main); }
+
+    .rules-gate { display: flex; flex-direction: column; gap: 16px; }
+    .rules-box { background: #0b111e; border: 1px solid var(--card-border); padding: 20px; border-radius: 10px; font-size: 1rem; color: var(--text-main); line-height: 1.65; }
+    .rules-box h3 { font-size: 1.25rem; color: #fff; margin-bottom: 12px; }
+    .rules-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .rules-thanks { margin-top: 12px; font-weight: 600; color: #fff; }
+    .rules-footnote { font-size: 0.72rem; color: var(--text-muted); margin-top: 12px; display: block; }
+    .accept-box { background: #0b111e; border: 1px solid var(--card-border); padding: 14px; border-radius: 8px; display: flex; align-items: center; gap: 12px; }
+    .accept-box label { color: #fff; font-size: 0.95rem; cursor: pointer; margin: 0; }
+    .btn-continue { background: var(--accent-green); margin-top: 0; }
   </style>
 </head>
 <body>
   <div class="card">
     <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Voltar ao Início</a>
     <h2>Enviar Nível - Meow List</h2>
-    
-    <div class="rules-box">
-      <b>Regras de Envio:</b><br>
-      1. Apenas levels feitos por fãs do Meow<br>
-      2. Por favor, dê um pouco de esforço<br>
-      3. Sem spam de levels<br>
-      Obrigado
+
+    <div id="rulesGate" class="rules-gate" style="margin-top: 16px;">
+      <div class="rules-box">
+        <h3>Regras de Envio*:</h3>
+        <ul class="rules-list">
+          <li>1. Apenas levels feitos por fãs do Meow;</li>
+          <li>2. Por favor, dê um pouco de esforço;</li>
+          <li>3. Sem spam de levels;</li>
+          <li>4. NÃO copie levels já existentes para fazer um level;</li>
+          <li>5. Limite de 15 CPS para qualquer level;</li>
+          <li>6. Deve ser fisicamente possível;</li>
+          <li>7. Deve ter uma deco minimamente aceitável;</li>
+          <li>8. Deve ter uma showcase de verdade;</li>
+          <li>9. OBVIAMENTE não pode níveis NSFW;</li>
+          <li>10. A showcase deve ter uma thumbnail pro level;</li>
+          <li>11. O level deve ter uma gameplay minimamente aceitável (sem spams desnecessários, sem blind jumps, etc.);</li>
+          <li>12. Envie o level para sua respectiva categoria (clássico, plataforma, challenge).</li>
+        </ul>
+        <p class="rules-thanks">Obrigado.</p>
+        <span class="rules-footnote">*Essas regras são para o controle de qualidade de levels</span>
+      </div>
+
+      <div class="accept-box">
+        <input type="checkbox" id="acceptRulesCheckbox" onchange="toggleContinueBtn()">
+        <label for="acceptRulesCheckbox">Li e aceito seguir todas as regras de envio da lista.</label>
+      </div>
+
+      <button type="button" id="btnContinueToForm" class="btn-continue" disabled onclick="openLevelForm()">
+        Continuar para Enviar Nível <i class="fa-solid fa-arrow-right"></i>
+      </button>
     </div>
 
-    <div id="userStatusBanner" class="guest-banner" style="display:none;">
-      <span id="userStatusText">Modo Convidado</span>
-      <a href="CadastroLogin.html" style="margin:0; color: var(--accent-blue);">Entrar/Criar Conta</a>
+    <div id="submissionSection" style="display: none;">
+      <div id="userStatusBanner" class="guest-banner" style="display:none; margin-top: 14px;">
+        <span id="userStatusText">Modo Convidado</span>
+        <a href="CadastroLogin.html" style="margin:0; color: var(--accent-blue);">Entrar/Criar Conta</a>
+      </div>
+
+      <form id="levelForm" style="margin-top: 15px;">
+        <div class="form-group">
+          <label>Nome do Nível</label>
+          <input type="text" id="levelName" required placeholder="Ex: Bloodlust">
+        </div>
+
+        <div class="form-group">
+          <label>Criador(es)</label>
+          <input type="text" id="levelCreator" required placeholder="Ex: Manix645 & more">
+        </div>
+
+        <div class="form-group">
+          <label>ID do Nível no Geometry Dash</label>
+          <input type="text" id="gdId" required placeholder="Ex: 12345678">
+        </div>
+
+        <div class="form-group">
+          <label>Verificador</label>
+          <input type="text" id="levelVerifier" required placeholder="Ex: Knobbelboy ou ???">
+        </div>
+
+        <div class="form-group">
+          <label>Lista Destino</label>
+          <select id="listType" required onchange="toggleRequiredTps()">
+            <option value="LPDM">LPDM ( Levels Possíveis Dedicados ao Meow )</option>
+            <option value="LIDM">LIDM ( Levels Impossíveis Dedicados ao Meow )</option>
+            <option value="LLBDM">LLBDM ( Levels Luck Based Dedicados ao Meow )</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="tpsGroup" style="display: none;">
+          <label>TPS Necessário (Obrigatório para LIDM)</label>
+          <input type="text" id="requiredTps" placeholder="Ex: 240 TPS ou 480 TPS">
+        </div>
+
+        <div class="form-group">
+          <label>Modo de Jogo</label>
+          <select id="gameMode" required>
+            <option value="classico">Clássico</option>
+            <option value="plataforma">Plataforma</option>
+            <option value="challenge">Challenge</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Link da Showcase (Obrigatório - Apenas YouTube, sem Shorts)</label>
+          <input type="text" id="showcaseUrl" required placeholder="Ex: https://www.youtube.com/watch?v=... ou https://youtu.be/...">
+        </div>
+
+        <div class="form-group">
+          <label>Descrição (Opcional)</label>
+          <textarea id="levelDescription" placeholder="Escreva uma breve descrição sobre o level..."></textarea>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="hasNong" onchange="toggleNongInput()">
+          <label for="hasNong" style="color: #fff; cursor: pointer;">Este nível possui música NONG?</label>
+        </div>
+
+        <div class="form-group" id="nongGroup" style="display: none;">
+          <label>Nome da Música NONG</label>
+          <input type="text" id="nongName" placeholder="Ex: Creo - Sphere (NONG Mix)">
+        </div>
+
+        <button type="submit" id="btnSubmit"><i class="fa-solid fa-paper-plane"></i> Enviar Nível</button>
+      </form>
     </div>
-
-    <form id="levelForm" style="margin-top: 15px;">
-      <div class="form-group">
-        <label>Nome do Nível</label>
-        <input type="text" id="levelName" required placeholder="Ex: Bloodlust">
-      </div>
-
-      <div class="form-group">
-        <label>Criador(es)</label>
-        <input type="text" id="levelCreator" required placeholder="Ex: Manix645 & more">
-      </div>
-
-      <div class="form-group">
-        <label>ID do Nível no Geometry Dash</label>
-        <input type="text" id="gdId" required placeholder="Ex: 12345678">
-      </div>
-
-      <div class="form-group">
-        <label>Verificador</label>
-        <input type="text" id="levelVerifier" required placeholder="Ex: Knobbelboy ou ???">
-      </div>
-
-      <div class="form-group">
-        <label>Lista Destino</label>
-        <select id="listType" required>
-          <option value="LPDM">LPDM ( Levels Possíveis Dedicados ao Meow )</option>
-          <option value="LIDM">LIDM ( Levels Impossíveis Dedicados ao Meow )</option>
-          <option value="LLBDM">LLBDM ( Levels Luck Based Dedicados ao Meow )</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Modo de Jogo</label>
-        <select id="gameMode" required>
-          <option value="classico">Clássico</option>
-          <option value="plataforma">Plataforma</option>
-          <option value="challenge">Challenge</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label>Link da Showcase (Obrigatório - Apenas YouTube)</label>
-        <input type="text" id="showcaseUrl" required placeholder="Ex: https://www.youtube.com/watch?v=... ou https://youtu.be/...">
-      </div>
-
-      <div class="form-group">
-        <label>Descrição (Opcional)</label>
-        <textarea id="levelDescription" placeholder="Escreva uma breve descrição sobre o level..."></textarea>
-      </div>
-
-      <div class="checkbox-group">
-        <input type="checkbox" id="hasNong" onchange="toggleNongInput()">
-        <label for="hasNong" style="color: #fff; cursor: pointer;">Este nível possui música NONG?</label>
-      </div>
-
-      <div class="form-group" id="nongGroup" style="display: none;">
-        <label>Nome da Música NONG</label>
-        <input type="text" id="nongName" placeholder="Ex: Creo - Sphere (NONG Mix)">
-      </div>
-
-      <button type="submit" id="btnSubmit"><i class="fa-solid fa-paper-plane"></i> Enviar Nível</button>
-    </form>
   </div>
 
   <script>
     const SUPABASE_URL = "https://cspsyzdohhprxoraudap.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzcHN5emRvaGhwcnhvcmF1ZGFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0MjQ3NjEsImV4cCI6MjEwMzAwMDc2MX0.1uQOWMpovDiDFUIYbJ-1bovwc7OjGd4PauCm5U34dlE";
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function toggleContinueBtn() {
+      const checked = document.getElementById('acceptRulesCheckbox').checked;
+      document.getElementById('btnContinueToForm').disabled = !checked;
+    }
+
+    function openLevelForm() {
+      if (!document.getElementById('acceptRulesCheckbox').checked) return;
+      document.getElementById('rulesGate').style.display = 'none';
+      document.getElementById('submissionSection').style.display = 'block';
+      toggleRequiredTps();
+    }
+
+    function toggleRequiredTps() {
+      const listType = document.getElementById('listType').value;
+      const tpsGroup = document.getElementById('tpsGroup');
+      const tpsInput = document.getElementById('requiredTps');
+      const isLidms = (listType === 'LIDM');
+
+      tpsGroup.style.display = isLidms ? 'flex' : 'none';
+      if (isLidms) {
+        tpsInput.setAttribute('required', 'required');
+      } else {
+        tpsInput.removeAttribute('required');
+        tpsInput.value = '';
+      }
+    }
 
     async function checkAuthStatus() {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -143,8 +209,9 @@
       else { nongInput.removeAttribute('required'); nongInput.value = ''; }
     }
 
-    function isValidYouTubeUrl(url) {
-      const regExp = /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+$/;
+    function isValidYouTubeVideoUrl(url) {
+      if (!url || url.includes('/shorts/')) return false;
+      const regExp = /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)[^\s#&?]+/;
       return regExp.test(url);
     }
 
@@ -152,8 +219,16 @@
       e.preventDefault();
 
       const showcaseUrl = document.getElementById('showcaseUrl').value.trim();
-      if (!isValidYouTubeUrl(showcaseUrl)) {
-        alert("Por favor, insira um link válido do YouTube para a showcase.");
+      if (!isValidYouTubeVideoUrl(showcaseUrl)) {
+        alert("Envie apenas um link de vídeo normal do YouTube (YouTube Shorts não são aceitos).");
+        return;
+      }
+
+      const listType = document.getElementById('listType').value;
+      const requiredTps = document.getElementById('requiredTps').value.trim();
+
+      if (listType === 'LIDM' && !requiredTps) {
+        alert("Informe o TPS necessário para níveis da LIDM.");
         return;
       }
 
@@ -163,8 +238,7 @@
       const name = document.getElementById('levelName').value.trim();
       const creator = document.getElementById('levelCreator').value.trim();
       const verifier = document.getElementById('levelVerifier').value.trim();
-      const listType = document.getElementById('listType').value;
-      const gameMode = document.getElementById('gameMode').value; // 'classico', 'plataforma', 'challenge'
+      const gameMode = document.getElementById('gameMode').value;
       const isPlatformer = (gameMode === 'plataforma');
       const description = document.getElementById('levelDescription').value.trim() || null;
       const hasNong = document.getElementById('hasNong').checked;
@@ -181,6 +255,7 @@
           creator: creator,
           verifier: verifier,
           list_type: listType,
+          required_tps: listType === 'LIDM' ? requiredTps : null,
           game_mode: gameMode,
           is_platformer: isPlatformer,
           showcase_url: showcaseUrl,
@@ -196,6 +271,7 @@
         alert("Nível enviado com sucesso! Aguarde a moderação.");
         this.reset();
         toggleNongInput();
+        toggleRequiredTps();
       } catch (err) {
         alert("Erro no envio: " + err.message);
       } finally {

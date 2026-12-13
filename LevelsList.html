@@ -52,7 +52,7 @@
     .showcase-fallback { color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 20px; }
 
     .desc-box { background: #0b111e; border: 1px solid var(--card-border); padding: 10px 12px; border-radius: 6px; font-size: 0.9rem; color: #cbd5e1; white-space: pre-wrap; word-break: break-word; }
-    .id-footer { font-size: 0.8rem; color: var(--text-muted); text-align: right; }
+    .id-footer { font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 
     .admin-actions { margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end; }
     .btn-admin { background: #1e293b; border: 1px solid var(--card-border); color: var(--accent-blue); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
@@ -79,26 +79,22 @@
     </div>
   </header>
 
-  <!-- ABAS DA LISTA -->
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('LPDM')">LPDM</button>
     <button class="tab-btn" onclick="switchTab('LIDM')">LIDM</button>
     <button class="tab-btn" onclick="switchTab('LLBDM')">LLBDM</button>
   </div>
 
-  <!-- SUB-ABAS (CLÁSSICO / PLATAFORMA / CHALLENGE) -->
   <div class="sub-tabs">
     <button class="sub-tab-btn active" onclick="switchSubTab('classico')"><i class="fa-solid fa-cube"></i> Clássico</button>
     <button class="sub-tab-btn" onclick="switchSubTab('plataforma')"><i class="fa-solid fa-gamepad"></i> Plataforma</button>
     <button class="sub-tab-btn" onclick="switchSubTab('challenge')"><i class="fa-solid fa-fire"></i> Challenge</button>
   </div>
 
-  <!-- CONTEÚDO DA LISTA -->
   <main class="list-container" id="listContainer">
     <p style="text-align: center; color: var(--text-muted);">Carregando níveis...</p>
   </main>
 
-  <!-- MODAL DE EDIÇÃO ADMIN -->
   <div class="modal-overlay" id="editModal" style="display: none;">
     <div class="modal-card">
       <h3 style="color:#fff;"><i class="fa-solid fa-pen-to-square"></i> Editar Nível (Admin)</h3>
@@ -117,6 +113,11 @@
       <div>
         <label style="font-size: 0.8rem; color: var(--text-muted);">Verificador</label>
         <input type="text" id="editVerifier">
+      </div>
+
+      <div id="editTpsWrapper" style="display: none;">
+        <label style="font-size: 0.8rem; color: var(--text-muted);">TPS Necessário (LIDM)</label>
+        <input type="text" id="editRequiredTps">
       </div>
 
       <div>
@@ -278,6 +279,11 @@
           `;
         }
 
+        const isLidms = (lvl.list_type === 'LIDM');
+        const tpsLeftHtml = isLidms
+          ? `<span>TPS Necessário: <strong>${lvl.required_tps || 'Não informado'}</strong></span>`
+          : `<span></span>`;
+
         let detailsHtml = '';
         if (isOpen) {
           detailsHtml = `
@@ -303,7 +309,8 @@
               </div>
 
               <div class="id-footer">
-                ID GD: <strong>${lvl.gd_id}</strong>
+                ${tpsLeftHtml}
+                <span>ID GD: <strong>${lvl.gd_id}</strong></span>
               </div>
 
               ${isAdmin ? `
@@ -339,6 +346,16 @@
       document.getElementById('editDescription').value = lvl.description || '';
       document.getElementById('editGdId').value = lvl.gd_id || '';
 
+      const tpsWrapper = document.getElementById('editTpsWrapper');
+      const tpsInput = document.getElementById('editRequiredTps');
+      if (lvl.list_type === 'LIDM') {
+        tpsWrapper.style.display = 'block';
+        tpsInput.value = lvl.required_tps || '';
+      } else {
+        tpsWrapper.style.display = 'none';
+        tpsInput.value = '';
+      }
+
       document.getElementById('editModal').style.display = 'flex';
     }
 
@@ -353,12 +370,16 @@
       }
 
       const id = document.getElementById('editLevelId').value;
+      const lvl = levelsDataCache.find(l => l.id === id);
       const name = document.getElementById('editName').value.trim();
       const creator = document.getElementById('editCreator').value.trim();
       const verifier = document.getElementById('editVerifier').value.trim();
       const showcase = document.getElementById('editShowcase').value.trim();
       const description = document.getElementById('editDescription').value.trim() || null;
       const gdId = document.getElementById('editGdId').value.trim();
+      const requiredTps = (lvl && lvl.list_type === 'LIDM')
+        ? (document.getElementById('editRequiredTps').value.trim() || null)
+        : null;
 
       const { error } = await supabaseClient
         .from('levels')
@@ -366,6 +387,7 @@
           name: name,
           creator: creator,
           verifier: verifier,
+          required_tps: requiredTps,
           showcase_url: showcase,
           video_url: showcase,
           description: description,
